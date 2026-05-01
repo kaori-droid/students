@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>N2 冲刺学习站 — 错题实验室 &amp; 学习日志</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        navy: '#1e3a8a',
+        'navy-light': '#2563eb',
+        'navy-dark': '#1e2d5f',
+      }
+    }
+  }
+}
+</script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;1,14..32,400&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+
+  * { box-sizing: border-box; }
+  body { font-family: 'Inter', 'Noto Sans SC', sans-serif; }
+
+  .notion-card {
+    background: #fff;
+    border: 1px solid #e9eaed;
+    border-radius: 8px;
+    transition: box-shadow 0.2s ease, transform 0.15s ease;
+  }
+  .notion-card:hover {
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    transform: translateY(-1px);
+  }
+  .notion-input {
+    border: 1px solid #e1e3e6;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 15px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    outline: none;
+    width: 100%;
+    background: #fafbfc;
+  }
+  .notion-input:focus {
+    border-color: #1e3a8a;
+    box-shadow: 0 0 0 3px rgba(30,58,138,0.1);
+    background: #fff;
+  }
+  .notion-btn-primary {
+    background: #1e3a8a;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.1s ease;
+  }
+  .notion-btn-primary:hover { background: #1e2d5f; transform: translateY(-1px); }
+  .notion-btn-primary:active { transform: translateY(0); }
+  .notion-btn-ghost {
+    background: transparent;
+    color: #4b5563;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .notion-btn-ghost:hover { background: #f3f4f6; border-color: #9ca3af; }
+  .notion-btn-danger {
+    background: transparent;
+    color: #ef4444;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .notion-btn-danger:hover { background: #fef2f2; border-color: #ef4444; }
+
+  .tab-active {
+    background: #1e3a8a !important;
+    color: #fff !important;
+    border-radius: 6px;
+  }
+  .tab-inactive {
+    background: transparent;
+    color: #6b7280;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+  }
+  .tab-inactive:hover { background: #f3f4f6; color: #374151; }
+
+  .image-preview-thumb {
+    max-width: 160px;
+    max-height: 120px;
+    border-radius: 6px;
+    border: 1px solid #e5e7eb;
+    object-fit: cover;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+  .image-preview-thumb:hover { transform: scale(1.03); }
+
+  .reference-badge {
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid #dbeafe;
+  }
+
+  .fade-in { animation: fadeIn 0.3s ease forwards; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .empty-state { color: #9ca3af; text-align: center; padding: 40px 0; font-size: 14px; }
+
+  .badge-count {
+    background: #fee2e2;
+    color: #dc2626;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 10px;
+    min-width: 22px;
+    text-align: center;
+    display: inline-block;
+  }
+
+  .sticky-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(12px);
+    background: rgba(255,255,255,0.82);
+    border-bottom: 1px solid #e9eaed;
+  }
+
+  /* Lightbox */
+  .lightbox-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.78);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .lightbox-overlay img {
+    max-width: 90vw;
+    max-height: 88vh;
+    border-radius: 10px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+
+  /* Teacher badge */
+  .teacher-badge {
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 12px;
+    letter-spacing: 0.5px;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+</style>
+</head>
+<body class="bg-[#f7f8fa] text-[#1f2937] min-h-screen">
+
+<!-- ===== Lightbox ===== -->
+<div id="lightbox" class="lightbox-overlay hidden" onclick="closeLightbox()">
+  <img id="lightbox-img" src="" alt="放大图片">
+</div>
+
+<!-- ===== HEADER ===== -->
+<header class="sticky-header">
+  <div class="max-w-5xl mx-auto px-5 py-4 flex items-center justify-between">
+    <div>
+      <h1 class="text-xl font-extrabold text-navy tracking-tight">N2 冲刺学习站</h1>
+      <p class="text-xs text-gray-400 mt-0.5">错题实验室 · 存疑区 · 每日打卡 · 教学日志</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <span id="teacherBadge" class="teacher-badge hidden">教师模式</span>
+      <button onclick="toggleTeacherMode()" id="teacherToggleBtn" class="notion-btn-ghost text-xs">
+        教师登录
+      </button>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="max-w-5xl mx-auto px-5 pb-3 flex gap-1.5 overflow-x-auto">
+    <button class="tab-active px-4 py-2 text-sm font-semibold whitespace-nowrap" data-tab="errors" onclick="switchTab('errors')">
+      🔬 错题实验室 <span id="errorsCount" class="badge-count ml-1 hidden">0</span>
+    </button>
+    <button class="tab-inactive px-4 py-2 text-sm font-semibold whitespace-nowrap" data-tab="unsolved" onclick="switchTab('unsolved')">
+      ❓ 存疑区 <span id="unsolvedCount" class="badge-count ml-1 hidden">0</span>
+    </button>
+    <button class="tab-inactive px-4 py-2 text-sm font-semibold whitespace-nowrap" data-tab="progress" onclick="switchTab('progress')">
+      ✅ 每日打卡
+    </button>
+    <button class="tab-inactive px-4 py-2 text-sm font-semibold whitespace-nowrap" data-tab="teaching" onclick="switchTab('teaching')">
+      📝 教学日志
+    </button>
+  </div>
+</header>
+
+<!-- ===== MAIN CONTENT ===== -->
+<main class="max-w-5xl mx-auto px-5 py-6">
+
+  <!-- ==================== TAB 1: 错题实验室 ==================== -->
+  <section id="tab-errors" class="fade-in space-y-5">
+    <div class="notion-card p-5">
+      <h2 class="text-lg font-bold text-navy mb-4 flex items-center gap-2">
+        <span>🔬</span> 记录新错题
+      </h2>
+      <div class="grid grid-cols-1 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">错题内容 / 题目原文</label>
+          <textarea id="errorQuestion" class="notion-input" rows="3" placeholder="请在此输入题目内容…"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">错误原因分析</label>
+          <textarea id="errorReason" class="notion-input" rows="2" placeholder="为什么做错了？语法、词汇、阅读哪个环节出了问题…"></textarea>
+        </div>
+        <div class="flex flex-wrap gap-4 items-end">
+          <div class="flex-1 min-w-[200px]">
+            <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">参考规范 / 出处</label>
+            <input id="errorReference" class="notion-input" placeholder="例：新完全掌握 N2 语法 p.42">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">📷 题目照片</label>
+            <input id="errorImageInput" type="file" accept="image/*" class="notion-input text-sm" onchange="previewImage(this, 'errorImagePreview')">
+            <img id="errorImagePreview" class="image-preview-thumb mt-2 hidden" src="" alt="预览" onclick="openLightbox(this.src)">
+          </div>
+          <div class="flex gap-2">
+            <button onclick="addError()" class="notion-btn-primary">✚ 记录</button>
+            <button onclick="clearErrorForm()" class="notion-btn-ghost">清空</button>
+          </div>
+        </div>
+        <input id="errorImageData" type="hidden">
+      </div>
+    </div>
+
+    <div id="errorsList" class="space-y-3"></div>
+  </section>
+
+  <!-- ==================== TAB 2: 存疑区 ==================== -->
+  <section id="tab-unsolved" class="fade-in space-y-5 hidden">
+    <div class="notion-card p-5">
+      <h2 class="text-lg font-bold text-navy mb-4 flex items-center gap-2">
+        <span>❓</span> 记录完全不懂的题目
+      </h2>
+      <div class="grid grid-cols-1 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">问题描述</label>
+          <textarea id="unsolvedText" class="notion-input" rows="3" placeholder="为什么不懂，卡在哪里了…"></textarea>
+        </div>
+        <div class="flex flex-wrap gap-4 items-end">
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">📷 参考照片</label>
+            <input id="unsolvedImageInput" type="file" accept="image/*" class="notion-input text-sm" onchange="previewImage(this, 'unsolvedImagePreview')">
+            <img id="unsolvedImagePreview" class="image-preview-thumb mt-2 hidden" src="" alt="预览" onclick="openLightbox(this.src)">
+          </div>
+          <div class="flex gap-2">
+            <button onclick="addUnsolved()" class="notion-btn-primary">✚ 记录</button>
+            <button onclick="clearUnsolvedForm()" class="notion-btn-ghost">清空</button>
+          </div>
+        </div>
+        <input id="unsolvedImageData" type="hidden">
+      </div>
+    </div>
+
+    <div id="unsolvedList" class="space-y-3"></div>
+  </section>
+
+  <!-- ==================== TAB 3: 每日打卡 ==================== -->
+  <section id="tab-progress" class="fade-in space-y-5 hidden">
+    <div class="notion-card p-5">
+      <h2 class="text-lg font-bold text-navy mb-4 flex items-center gap-2">
+        <span>✅</span> 记录今天的学习
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">📋 真题完成量（题）</label>
+          <input id="progressExam" type="number" min="0" class="notion-input" placeholder="例：20">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">📖 单词背诵量（个）</label>
+          <input id="progressVocab" type="number" min="0" class="notion-input" placeholder="例：50">
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">✍️ 自主学习心得</label>
+          <textarea id="progressReflection" class="notion-input" rows="3" placeholder="今天的收获、难点、明天的目标…"></textarea>
+        </div>
+        <div class="sm:col-span-2 flex gap-2">
+          <button onclick="addProgress()" class="notion-btn-primary">✅ 打卡</button>
+          <button onclick="clearProgressForm()" class="notion-btn-ghost">清空</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="progressStats" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4"></div>
+
+    <div id="progressList" class="space-y-3"></div>
+  </section>
+
+  <!-- ==================== TAB 4: 教学日志 ==================== -->
+  <section id="tab-teaching" class="fade-in space-y-5 hidden">
+    <div id="teachingLocked" class="notion-card p-8 text-center">
+      <div class="text-5xl mb-3">🔒</div>
+      <p class="text-gray-500 font-medium">此区域仅限教师访问。</p>
+      <p class="text-gray-400 text-sm mt-1">请点击右上角「教师登录」按钮进行访问。</p>
+    </div>
+
+    <div id="teachingContent" class="space-y-5 hidden">
+      <div class="notion-card p-5">
+        <h2 class="text-lg font-bold text-navy mb-4 flex items-center gap-2">
+          <span>📝</span> 创建今日教学记录
+        </h2>
+        <div class="grid grid-cols-1 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">📌 今日授课重点</label>
+            <textarea id="teachingFocus" class="notion-input" rows="2" placeholder="例：敬语复习、阅读题时间分配练习…"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">🩺 学生薄弱点诊断</label>
+            <textarea id="teachingWeakness" class="notion-input" rows="2" placeholder="例：条件表达（〜ば／〜たら／〜なら）的用法区分模糊…"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">📋 下节课任务清单</label>
+            <textarea id="teachingNextTasks" class="notion-input" rows="2" placeholder="例：①模拟考试第3回 p.24-35 ②听力原文听写…"></textarea>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="addTeachingLog()" class="notion-btn-primary">📝 记录</button>
+            <button onclick="clearTeachingForm()" class="notion-btn-ghost">清空</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="teachingList" class="space-y-3"></div>
+    </div>
+  </section>
+
+  <!-- ===== 参考规范 Footer ===== -->
+  <footer class="mt-10 pt-6 border-t border-gray-200">
+    <div class="flex flex-wrap items-center gap-2 text-xs text-gray-400">
+      <span class="font-semibold text-gray-500">📚 参考规范 / 出处一览：</span>
+      <span class="reference-badge">新完全掌握日语 N2 语法</span>
+      <span class="reference-badge">日语能力考试 官方试题集 N2</span>
+      <span class="reference-badge">TRY! N2</span>
+      <span class="reference-badge">日语综合整理 N2</span>
+      <span class="reference-badge">J.TEST 实用日语检定</span>
+      <span class="text-gray-300">— 用户输入的出处会显示在各卡片中</span>
+    </div>
+    <p class="text-xs text-gray-300 mt-2">N2 冲刺学习站 — 为 JLPT N2 备考打造。所有数据仅存储在您的浏览器本地。</p>
+  </footer>
+</main>
+
+<!-- ===== SCRIPTS ===== -->
+<script>
+// ──────────────────────────────────────
+//  GLOBAL STATE
+// ──────────────────────────────────────
+var isTeacherMode = false;
+var currentTab = 'errors';
+
+// ──────────────────────────────────────
+//  DATA ACCESS (localStorage)
+// ──────────────────────────────────────
+function load(key) {
+  try { return JSON.parse(localStorage.getItem('n2_' + key)) || []; }
+  catch(e) { return []; }
+}
+function save(key, data) {
+  localStorage.setItem('n2_' + key, JSON.stringify(data));
+}
+
+function getErrors()   { return load('errors'); }
+function getUnsolved() { return load('unsolved'); }
+function getProgress() { return load('progress'); }
+function getTeaching() { return load('teaching'); }
+
+// ──────────────────────────────────────
+//  HELPERS
+// ──────────────────────────────────────
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+function formatDate(ts) {
+  var d = new Date(ts);
+  var y = d.getFullYear();
+  var m = String(d.getMonth() + 1).padStart(2, '0');
+  var day = String(d.getDate()).padStart(2, '0');
+  var hr = String(d.getHours()).padStart(2, '0');
+  var min = String(d.getMinutes()).padStart(2, '0');
+  return y + '-' + m + '-' + day + ' ' + hr + ':' + min;
+}
+
+function escapeHTML(str) {
+  var el = document.createElement('div');
+  el.textContent = str || '';
+  return el.innerHTML;
+}
+
+// ──────────────────────────────────────
+//  IMAGE HANDLING
+// ──────────────────────────────────────
+function previewImage(input, previewId) {
+  var file = input.files[0];
+  var preview = document.getElementById(previewId);
+  if (!file) {
+    preview.classList.add('hidden');
+    preview.src = '';
+    return;
+  }
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    preview.src = e.target.result;
+    preview.classList.remove('hidden');
+  };
+  reader.readAsDataURL(file);
+}
+
+function getImageData(inputId) {
+  var preview = document.getElementById(inputId.replace('Input', 'Preview'));
+  return preview && !preview.classList.contains('hidden') ? preview.src : '';
+}
+
+function openLightbox(src) {
+  if (!src) return;
+  document.getElementById('lightbox-img').src = src;
+  document.getElementById('lightbox').classList.remove('hidden');
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.add('hidden');
+}
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeLightbox();
+});
+
+// ──────────────────────────────────────
+//  TEACHER MODE
+// ──────────────────────────────────────
+function toggleTeacherMode() {
+  isTeacherMode = !isTeacherMode;
+  var badge = document.getElementById('teacherBadge');
+  var btn = document.getElementById('teacherToggleBtn');
+  var locked = document.getElementById('teachingLocked');
+  var content = document.getElementById('teachingContent');
+
+  if (isTeacherMode) {
+    badge.classList.remove('hidden');
+    btn.innerHTML = '🔓 退出登录';
+    locked.classList.add('hidden');
+    content.classList.remove('hidden');
+  } else {
+    badge.classList.add('hidden');
+    btn.innerHTML = '🔑 教师登录';
+    locked.classList.remove('hidden');
+    content.classList.add('hidden');
+  }
+  if (currentTab === 'teaching') renderTeaching();
+}
+
+// ──────────────────────────────────────
+//  TAB SWITCHING
+// ──────────────────────────────────────
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('[data-tab]').forEach(function(btn) {
+    btn.classList.remove('tab-active');
+    btn.classList.add('tab-inactive');
+  });
+  var active = document.querySelector('[data-tab="' + tab + '"]');
+  if (active) { active.classList.add('tab-active'); active.classList.remove('tab-inactive'); }
+
+  ['errors','unsolved','progress','teaching'].forEach(function(t) {
+    var el = document.getElementById('tab-' + t);
+    if (t === tab) { el.classList.remove('hidden'); }
+    else { el.classList.add('hidden'); }
+  });
+
+  if (tab === 'errors')    renderErrors();
+  if (tab === 'unsolved')  renderUnsolved();
+  if (tab === 'progress')  renderProgress();
+  if (tab === 'teaching')  renderTeaching();
+}
+
+// ──────────────────────────────────────
+//  TAB 1: ERROR LAB (错题实验室)
+// ──────────────────────────────────────
+function addError() {
+  var question = document.getElementById('errorQuestion').value.trim();
+  var reason = document.getElementById('errorReason').value.trim();
+  var reference = document.getElementById('errorReference').value.trim();
+  var image = getImageData('errorImageInput');
+
+  if (!question && !image) { alert('请输入错题内容或上传图片。'); return; }
+  if (!reason) { alert('请填写错误原因分析。'); return; }
+
+  var errors = getErrors();
+  errors.unshift({ id: uid(), question: question, reason: reason, reference: reference, image: image, date: Date.now() });
+  save('errors', errors);
+  clearErrorForm();
+  renderErrors();
+  updateCounts();
+}
+
+function deleteError(id) {
+  if (!confirm('确定要删除这道错题吗？')) return;
+  var errors = getErrors().filter(function(e) { return e.id !== id; });
+  save('errors', errors);
+  renderErrors();
+  updateCounts();
+}
+
+function clearErrorForm() {
+  document.getElementById('errorQuestion').value = '';
+  document.getElementById('errorReason').value = '';
+  document.getElementById('errorReference').value = '';
+  document.getElementById('errorImageInput').value = '';
+  var preview = document.getElementById('errorImagePreview');
+  preview.classList.add('hidden');
+  preview.src = '';
+}
+
+function renderErrors() {
+  var errors = getErrors();
+  var container = document.getElementById('errorsList');
+
+  if (errors.length === 0) {
+    container.innerHTML = '<div class="empty-state">还没有错题记录，从上方「记录新错题」开始添加吧 ✨</div>';
+    return;
+  }
+
+  container.innerHTML = errors.map(function(e, i) {
+    return '<div class="notion-card p-4 fade-in" style="animation-delay:' + (i * 0.03) + 's">'
+      + '<div class="flex items-start justify-between gap-3">'
+      + '<div class="flex-1 min-w-0">'
+      + (e.question ? '<p class="text-sm text-gray-800 whitespace-pre-wrap leading-relaxed">' + escapeHTML(e.question) + '</p>' : '')
+      + '<div class="mt-2 flex flex-wrap items-center gap-2">'
+      + (e.reference ? '<span class="reference-badge">📖 ' + escapeHTML(e.reference) + '</span>' : '')
+      + '</div>'
+      + '<div class="mt-2.5 bg-amber-50/60 border-l-2 border-amber-400 pl-3 py-1.5 rounded-r">'
+      + '<p class="text-xs text-gray-500 font-semibold mb-0.5">💡 错误原因分析</p>'
+      + '<p class="text-sm text-gray-700 whitespace-pre-wrap">' + escapeHTML(e.reason) + '</p>'
+      + '</div>'
+      + '</div>'
+      + (e.image ? '<img src="' + e.image + '" class="image-preview-thumb flex-shrink-0" alt="错题图片" onclick="openLightbox(\'' + e.image + '\')">' : '')
+      + '</div>'
+      + '<div class="flex items-center justify-between mt-3 pt-2.5 border-t border-gray-100">'
+      + '<span class="text-xs text-gray-400">' + formatDate(e.date) + '</span>'
+      + '<button onclick="deleteError(\'' + e.id + '\')" class="notion-btn-danger">🗑 删除</button>'
+      + '</div>'
+      + '</div>';
+  }).join('');
+}
+
+// ──────────────────────────────────────
+//  TAB 2: UNSOLVED ZONE (存疑区)
+// ──────────────────────────────────────
+function addUnsolved() {
+  var text = document.getElementById('unsolvedText').value.trim();
+  var image = getImageData('unsolvedImageInput');
+
+  if (!text && !image) { alert('请输入问题描述或添加图片。'); return; }
+
+  var items = getUnsolved();
+  items.unshift({ id: uid(), text: text, image: image, date: Date.now() });
+  save('unsolved', items);
+  clearUnsolvedForm();
+  renderUnsolved();
+  updateCounts();
+}
+
+function deleteUnsolved(id) {
+  if (!confirm('确定要删除此存疑项吗？')) return;
+  save('unsolved', getUnsolved().filter(function(u) { return u.id !== id; }));
+  renderUnsolved();
+  updateCounts();
+}
+
+function clearUnsolvedForm() {
+  document.getElementById('unsolvedText').value = '';
+  document.getElementById('unsolvedImageInput').value = '';
+  var preview = document.getElementById('unsolvedImagePreview');
+  preview.classList.add('hidden');
+  preview.src = '';
+}
+
+function renderUnsolved() {
+  var items = getUnsolved();
+  var container = document.getElementById('unsolvedList');
+
+  if (items.length === 0) {
+    container.innerHTML = '<div class="empty-state">还没有存疑项目 🤔</div>';
+    return;
+  }
+
+  container.innerHTML = items.map(function(u, i) {
+    return '<div class="notion-card p-4 fade-in" style="animation-delay:' + (i * 0.03) + 's">'
+      + '<div class="flex items-start justify-between gap-3">'
+      + '<div class="flex-1 min-w-0">'
+      + (u.text ? '<p class="text-sm text-gray-800 whitespace-pre-wrap leading-relaxed">' + escapeHTML(u.text) + '</p>' : '')
+      + '</div>'
+      + (u.image ? '<img src="' + u.image + '" class="image-preview-thumb flex-shrink-0" alt="存疑图片" onclick="openLightbox(\'' + u.image + '\')">' : '')
+      + '</div>'
+      + '<div class="flex items-center justify-between mt-3 pt-2.5 border-t border-gray-100">'
+      + '<span class="text-xs text-gray-400">' + formatDate(u.date) + '</span>'
+      + '<button onclick="deleteUnsolved(\'' + u.id + '\')" class="notion-btn-danger">🗑 删除</button>'
+      + '</div>'
+      + '</div>';
+  }).join('');
+}
+
+// ──────────────────────────────────────
+//  TAB 3: DAILY PROGRESS (每日打卡)
+// ──────────────────────────────────────
+function addProgress() {
+  var exam = parseInt(document.getElementById('progressExam').value) || 0;
+  var vocab = parseInt(document.getElementById('progressVocab').value) || 0;
+  var reflection = document.getElementById('progressReflection').value.trim();
+
+  if (exam === 0 && vocab === 0 && !reflection) { alert('请至少填写一个项目。'); return; }
+
+  var items = getProgress();
+  items.unshift({ id: uid(), exam: exam, vocab: vocab, reflection: reflection, date: Date.now() });
+  save('progress', items);
+  clearProgressForm();
+  renderProgress();
+}
+
+function deleteProgress(id) {
+  if (!confirm('确定要删除此记录吗？')) return;
+  save('progress', getProgress().filter(function(p) { return p.id !== id; }));
+  renderProgress();
+}
+
+function clearProgressForm() {
+  document.getElementById('progressExam').value = '';
+  document.getElementById('progressVocab').value = '';
+  document.getElementById('progressReflection').value = '';
+}
+
+function renderProgress() {
+  var items = getProgress();
+  var listContainer = document.getElementById('progressList');
+  var statsContainer = document.getElementById('progressStats');
+
+  if (items.length === 0) {
+    statsContainer.innerHTML = '';
+    listContainer.innerHTML = '<div class="empty-state">还没有学习记录，开始记录每天的努力吧 💪</div>';
+    return;
+  }
+
+  var totalExam = items.reduce(function(s, p) { return s + p.exam; }, 0);
+  var totalVocab = items.reduce(function(s, p) { return s + p.vocab; }, 0);
+  var totalDays = items.length;
+  var avgExam = Math.round(totalExam / totalDays);
+  var avgVocab = Math.round(totalVocab / totalDays);
+
+  statsContainer.innerHTML =
+    '<div class="notion-card p-3.5 text-center">'
+    + '<p class="text-2xl font-extrabold text-navy">' + totalDays + '<span class="text-sm font-normal text-gray-400"> 天</span></p>'
+    + '<p class="text-xs text-gray-500 mt-0.5">持续天数</p>'
+    + '</div>'
+    + '<div class="notion-card p-3.5 text-center">'
+    + '<p class="text-2xl font-extrabold text-navy">' + totalExam + '<span class="text-sm font-normal text-gray-400"> 题</span></p>'
+    + '<p class="text-xs text-gray-500 mt-0.5">累计真题数（日均 ' + avgExam + ' 题）</p>'
+    + '</div>'
+    + '<div class="notion-card p-3.5 text-center">'
+    + '<p class="text-2xl font-extrabold text-navy">' + totalVocab + '<span class="text-sm font-normal text-gray-400"> 个</span></p>'
+    + '<p class="text-xs text-gray-500 mt-0.5">累计单词数（日均 ' + avgVocab + ' 个）</p>'
+    + '</div>';
+
+  listContainer.innerHTML = items.map(function(p, i) {
+    return '<div class="notion-card p-4 fade-in" style="animation-delay:' + (i * 0.03) + 's">'
+      + '<div class="flex flex-wrap items-center gap-3 mb-2">'
+      + '<span class="text-xs font-semibold text-gray-500">' + formatDate(p.date) + '</span>'
+      + '<span class="text-xs bg-blue-50 text-blue-700 font-semibold px-2 py-0.5 rounded">📋 真题 ' + p.exam + ' 题</span>'
+      + '<span class="text-xs bg-green-50 text-green-700 font-semibold px-2 py-0.5 rounded">📖 单词 ' + p.vocab + ' 个</span>'
+      + '</div>'
+      + (p.reflection ? '<p class="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">' + escapeHTML(p.reflection) + '</p>' : '')
+      + '<div class="flex justify-end mt-2">'
+      + '<button onclick="deleteProgress(\'' + p.id + '\')" class="notion-btn-danger">🗑 删除</button>'
+      + '</div>'
+      + '</div>';
+  }).join('');
+}
+
+// ──────────────────────────────────────
+//  TAB 4: TEACHING LOG (教学日志)
+// ──────────────────────────────────────
+function addTeachingLog() {
+  if (!isTeacherMode) { alert('仅教师模式下可记录，请从右上角登录。'); return; }
+
+  var focus = document.getElementById('teachingFocus').value.trim();
+  var weakness = document.getElementById('teachingWeakness').value.trim();
+  var nextTasks = document.getElementById('teachingNextTasks').value.trim();
+
+  if (!focus && !weakness && !nextTasks) { alert('请至少填写一个项目。'); return; }
+
+  var items = getTeaching();
+  items.unshift({ id: uid(), focus: focus, weakness: weakness, nextTasks: nextTasks, date: Date.now() });
+  save('teaching', items);
+  clearTeachingForm();
+  renderTeaching();
+}
+
+function deleteTeachingLog(id) {
+  if (!confirm('确定要删除此教学记录吗？')) return;
+  save('teaching', getTeaching().filter(function(t) { return t.id !== id; }));
+  renderTeaching();
+}
+
+function clearTeachingForm() {
+  document.getElementById('teachingFocus').value = '';
+  document.getElementById('teachingWeakness').value = '';
+  document.getElementById('teachingNextTasks').value = '';
+}
+
+function renderTeaching() {
+  var locked = document.getElementById('teachingLocked');
+  var content = document.getElementById('teachingContent');
+
+  if (!isTeacherMode) {
+    locked.classList.remove('hidden');
+    content.classList.add('hidden');
+    return;
+  }
+
+  locked.classList.add('hidden');
+  content.classList.remove('hidden');
+
+  var items = getTeaching();
+  var listContainer = document.getElementById('teachingList');
+
+  if (items.length === 0) {
+    listContainer.innerHTML = '<div class="empty-state">还没有教学记录 📝</div>';
+    return;
+  }
+
+  listContainer.innerHTML = items.map(function(t, i) {
+    var html = '<div class="notion-card p-4 fade-in" style="animation-delay:' + (i * 0.03) + 's"><div class="space-y-3">';
+    if (t.focus) {
+      html += '<div class="flex items-start gap-2"><span class="text-sm mt-0.5">📌</span>'
+        + '<div><p class="text-xs text-gray-500 font-semibold mb-0.5">今日授课重点</p>'
+        + '<p class="text-sm text-gray-800 whitespace-pre-wrap">' + escapeHTML(t.focus) + '</p></div></div>';
+    }
+    if (t.weakness) {
+      html += '<div class="flex items-start gap-2"><span class="text-sm mt-0.5">🩺</span>'
+        + '<div><p class="text-xs text-gray-500 font-semibold mb-0.5">学生薄弱点诊断</p>'
+        + '<p class="text-sm text-gray-800 whitespace-pre-wrap">' + escapeHTML(t.weakness) + '</p></div></div>';
+    }
+    if (t.nextTasks) {
+      html += '<div class="flex items-start gap-2"><span class="text-sm mt-0.5">📋</span>'
+        + '<div><p class="text-xs text-gray-500 font-semibold mb-0.5">下节课任务</p>'
+        + '<p class="text-sm text-gray-800 whitespace-pre-wrap">' + escapeHTML(t.nextTasks) + '</p></div></div>';
+    }
+    html += '</div>'
+      + '<div class="flex items-center justify-between mt-3 pt-2.5 border-t border-gray-100">'
+      + '<span class="text-xs text-gray-400">' + formatDate(t.date) + '</span>'
+      + '<button onclick="deleteTeachingLog(\'' + t.id + '\')" class="notion-btn-danger">🗑 删除</button>'
+      + '</div></div>';
+    return html;
+  }).join('');
+}
+
+// ──────────────────────────────────────
+//  COUNTS
+// ──────────────────────────────────────
+function updateCounts() {
+  var eCount = getErrors().length;
+  var uCount = getUnsolved().length;
+  var eBadge = document.getElementById('errorsCount');
+  var uBadge = document.getElementById('unsolvedCount');
+  eBadge.textContent = eCount;
+  eBadge.classList.toggle('hidden', eCount === 0);
+  uBadge.textContent = uCount;
+  uBadge.classList.toggle('hidden', uCount === 0);
+}
+
+// ──────────────────────────────────────
+//  INIT
+// ──────────────────────────────────────
+function init() {
+  updateCounts();
+  switchTab('errors');
+}
+
+init();
+</script>
+
+</body>
+</html>
